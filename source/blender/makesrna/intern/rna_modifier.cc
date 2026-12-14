@@ -6776,13 +6776,13 @@ static void rna_def_modifier_ocean(BlenderRNA *brna)
       {MOD_OCEAN_SPECTRUM_REALSEA_PM,
        "REALSEA_PM",
        0,
-       "Realsea (PM)",
-       "Realsea method with Pierson-Moskowitz spectrum and directional spreading"},
+       "RealSea (PM)",
+       "RealSea method with Pierson-Moskowitz spectrum and directional spreading"},
       {MOD_OCEAN_SPECTRUM_REALSEA_JONSWAP,
        "REALSEA_JONSWAP",
        0,
-       "Realsea (JONSWAP)",
-       "Realsea method with JONSWAP spectrum and directional spreading"},
+       "RealSea (JONSWAP)",
+       "RealSea method with JONSWAP spectrum and directional spreading"},
       {0, nullptr, 0, nullptr, nullptr},
   };
 
@@ -7133,7 +7133,7 @@ static void rna_def_modifier_ocean(BlenderRNA *brna)
       "Spectrum Implementation Version",
       "Numerical spectrum contract: 2 for variance-preserving RealSea, 1 for legacy spectra");
 
-  prop = RNA_def_property(srna, "fetch_jonswap", PROP_FLOAT, PROP_UNSIGNED);
+  prop = RNA_def_property(srna, "fetch_jonswap", PROP_FLOAT, PROP_DISTANCE);
   RNA_def_property_float_sdna(prop, nullptr, "fetch_jonswap");
   RNA_def_property_clear_flag(prop, PROP_ANIMATABLE);
   RNA_def_property_range(prop, 0.0, FLT_MAX);
@@ -7142,7 +7142,7 @@ static void rna_def_modifier_ocean(BlenderRNA *brna)
       "Fetch",
       "This is the distance from a lee shore, "
       "called the fetch, or the distance over which the wind blows with constant velocity. "
-      "In meters. Used by JONSWAP, TMA and RealSea JONSWAP models.");
+      "Used by JONSWAP, TMA and RealSea JONSWAP models.");
   RNA_def_property_update(prop, 0, "rna_OceanModifier_init_update");
 
   prop = RNA_def_property(srna, "sharpen_peak_jonswap", PROP_FLOAT, PROP_UNSIGNED);
@@ -7199,7 +7199,7 @@ static void rna_def_modifier_ocean(BlenderRNA *brna)
   RNA_def_property_float_sdna(prop, nullptr, "realsea_dvar");
   RNA_def_property_clear_flag(prop, PROP_ANIMATABLE);
   RNA_def_property_ui_text(
-      prop, "Directional Spread", "Directional spreading divisor (dvar) for Realsea spectra");
+      prop, "Directional Spread", "Directional spreading divisor (dvar) for RealSea spectra");
   RNA_def_property_ui_range(prop, 0.1, 4.0, 0.1, 3);
   RNA_def_property_update(prop, 0, "rna_OceanModifier_init_update");
 

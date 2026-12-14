@@ -80,6 +80,9 @@ set(SRC
   intern/MOD_none.cc
   intern/MOD_normal_edit.cc
   intern/MOD_ocean.cc
+  intern/MOD_ocean_camera_lod.cc
+  intern/MOD_ocean_internal.hh
+  intern/MOD_ocean_ui.cc
   intern/MOD_particleinstance.cc
   intern/MOD_particlesystem.cc
   intern/MOD_remesh.cc
