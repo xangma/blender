@@ -63,7 +63,42 @@ def height_field(obj, modifier):
         evaluated.to_mesh_clear()
 
 
+def check_stock_defaults():
+    """Simulate stock 5.2 SDNA without needing a second Blender executable."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.mesh.primitive_plane_add()
+    obj = bpy.context.object
+    modifier = obj.modifiers.new("Ocean", "OCEAN")
+    assert modifier.spectrum == "PHILLIPS" and not modifier.use_camera_lod
+    assert modifier.use_wave_scale and modifier.realsea_use_spread
+    modifier.wave_scale = 2.5
+    modifier.use_foam = True
+    # Stock flags contain neither fork-specific bit. Hide the fork fields from
+    # SDNA matching without changing block lengths or the file version.
+    modifier.use_wave_scale = modifier.realsea_use_spread = False
+    modifier.lod_levels = 1
+    with tempfile.TemporaryDirectory(prefix="ocean-stock-") as directory:
+        path = Path(directory) / "stock.blend"
+        bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=False)
+        blocks, marker, data = path.read_bytes().rpartition(b"SDNANAME")
+        assert marker
+        for field in (b"realsea_fmin", b"realsea_fmax", b"realsea_dvar", b"lod_pixel_error", b"lod_levels"):
+            name = b"\0" + field + b"\0"
+            assert name in data, field
+            data = data.replace(name, b"\0_" + field[1:] + b"\0")
+        path.write_bytes(blocks + marker + data)
+        bpy.ops.wm.open_mainfile(filepath=str(path))
+        restored = bpy.context.object.modifiers["Ocean"]
+        assert restored.use_wave_scale and restored.realsea_use_spread
+        assert restored.use_foam and not restored.use_camera_lod
+        close(restored.wave_scale, 2.5)
+        close(restored.realsea_fmin, 0.05)
+        close(restored.lod_pixel_error, 0.5)
+        assert restored.lod_levels == 5
+
+
 def main():
+    check_stock_defaults()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     obj, modifier = make_ocean("PhysicalGamma")
     prop = modifier.bl_rna.properties["realsea_peak_enhancement"]
@@ -115,6 +150,7 @@ def main():
         for name, spectrum, raw, effective in saved:
             reopened = bpy.data.objects[name].modifiers["Ocean"]
             assert reopened.spectrum == spectrum
+            assert not reopened.use_wave_scale and not reopened.realsea_use_spread
             close(reopened.sharpen_peak_jonswap, raw)
             close(reopened.realsea_peak_enhancement, effective)
 

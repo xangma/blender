@@ -620,10 +620,17 @@ static void convert_brush_flags_to_type(Brush &brush)
 
 static void version_ocean_modifier_defaults_510(FileData *fd, Main *bmain)
 {
+  const bool legacy = !MAIN_VERSION_FILE_ATLEAST(bmain, 501, 31);
   const bool added_realsea = !DNA_struct_member_exists(
       fd->filesdna, "OceanModifierData", "float", "realsea_fmin");
   const bool added_lod = !DNA_struct_member_exists(
       fd->filesdna, "OceanModifierData", "float", "lod_pixel_error");
+
+  /* Stock files can share the fork's version while lacking these members. Only
+   * repair existing values on files covered by the original version check. */
+  if (!legacy && !added_realsea && !added_lod) {
+    return;
+  }
 
   for (Object &object : bmain->objects) {
     for (ModifierData *md : ListBaseWrapper<ModifierData>(&object.modifiers)) {
@@ -638,7 +645,7 @@ static void version_ocean_modifier_defaults_510(FileData *fd, Main *bmain)
         omd->realsea_fmax = 1.0f;
         omd->realsea_dvar = 1.0f;
       }
-      else if (omd->realsea_dvar <= 0.0f) {
+      else if (legacy && omd->realsea_dvar <= 0.0f) {
         omd->realsea_dvar = 1.0f;
       }
 
@@ -649,7 +656,7 @@ static void version_ocean_modifier_defaults_510(FileData *fd, Main *bmain)
         omd->lod_pixel_error = 0.5f;
         omd->lod_camera_full_spectrum_radius = 0.0f;
       }
-      else {
+      else if (legacy) {
         if (omd->lod_levels <= 0) {
           omd->lod_levels = 5;
         }
@@ -988,9 +995,7 @@ void blo_do_versions_510(FileData *fd, Library * /*lib*/, Main *bmain)
     }
   }
 
-  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 501, 31)) {
-    version_ocean_modifier_defaults_510(fd, bmain);
-  }
+  version_ocean_modifier_defaults_510(fd, bmain);
 
   /**
    * Always bump subversion in BKE_blender_version.h when adding versioning

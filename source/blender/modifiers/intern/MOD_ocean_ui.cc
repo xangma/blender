@@ -109,13 +109,11 @@ static void waves_panel_draw(const bContext * /*C*/, Panel *panel)
   layout.use_property_split_set(true);
 
   ui::Layout *col = &layout.column(false);
-  if (!use_wave_scale) {
-    col->prop(ptr,
-              "use_wave_scale",
-              UI_ITEM_NONE,
-              use_realsea ? IFACE_("Use Amplitude Gain") : IFACE_("Use Scale"),
-              ICON_NONE);
-  }
+  col->prop(ptr,
+            "use_wave_scale",
+            UI_ITEM_NONE,
+            use_realsea ? IFACE_("Use Amplitude Gain") : IFACE_("Use Scale"),
+            ICON_NONE);
   ui::Layout *sub = &col->column(false);
   sub->active_set(use_wave_scale);
   sub->prop(ptr,
@@ -354,9 +352,6 @@ static void split_advanced_panel_draw(const bContext * /*C*/, Panel *panel)
   const bool use_camera_lod = ocean_use_camera_lod(omd);
   const bool stereo_dataset_mode = RNA_enum_get(ptr, "lod_usage_mode") ==
                                    MOD_OCEAN_LOD_USAGE_STEREO_DATASET;
-  const bool use_realsea = ELEM(RNA_enum_get(ptr, "spectrum"),
-                                MOD_OCEAN_SPECTRUM_REALSEA_PM,
-                                MOD_OCEAN_SPECTRUM_REALSEA_JONSWAP);
 
   layout.use_property_split_set(true);
 
@@ -374,13 +369,6 @@ static void split_advanced_panel_draw(const bContext * /*C*/, Panel *panel)
   else {
     lod_col.prop(ptr, "lod_validation_mode", UI_ITEM_NONE, IFACE_("Validity"), ICON_NONE);
   }
-
-  layout.separator();
-  layout.prop(ptr,
-              "use_wave_scale",
-              UI_ITEM_NONE,
-              use_realsea ? IFACE_("Use Amplitude Gain") : IFACE_("Use Scale"),
-              ICON_NONE);
 }
 
 static void bake_panel_draw(const bContext * /*C*/, Panel *panel)
